@@ -1,18 +1,38 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI-hub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#0f1117;color:#e8e8ee;display:flex;height:100vh}
-aside{width:300px;padding:16px;background:#171a23;overflow:auto}main{flex:1;display:flex;flex-direction:column;min-width:0}
-input,select,textarea,button{font:inherit;color:inherit;background:#222634;border:1px solid #353b4f;border-radius:8px;padding:8px}
-aside input,aside select{width:100%;margin:4px 0}button{cursor:pointer;background:#4f5bd5}label.b{display:flex;gap:8px;margin:7px 0}label.b input{width:auto;margin:0}
-#log{flex:1;overflow:auto;padding:16px}.m{max-width:820px;margin:0 auto 12px;padding:12px;border-radius:12px;background:#171a23;white-space:pre-wrap;overflow-wrap:anywhere}
-.u{background:#252b45}.f{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#bar{padding:12px;display:flex;gap:8px}#q{flex:1;resize:vertical}#st{padding:0 16px;color:#9aa0b8;min-height:20px}
-@media(max-width:700px){body{flex-direction:column}aside{width:100%;max-height:40vh}main{min-height:0}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#090a12;--card:#141624;--line:#272b42;--mut:#8d93b2;--grad:linear-gradient(135deg,#7c5cff,#19d3da)}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#eceefa;display:flex;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(900px 500px at 85% -10%,#2b1f6b66,transparent),radial-gradient(700px 500px at 10% 110%,#0b5b6655,transparent),var(--bg)}
+input,select,textarea,button{font:inherit;color:inherit;background:#0f111d;border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7c5cff;box-shadow:0 0 0 3px #7c5cff33}
+button{cursor:pointer;background:var(--grad);border:0;font-weight:600;color:#fff;transition:transform .1s,filter .2s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.96)}
+button.ghost{background:#1b1e30;border:1px solid var(--line)}
+aside{width:320px;flex:none;padding:18px;background:#10121e;border-right:1px solid var(--line);overflow:auto}
+aside input,aside select{width:100%;margin:5px 0}#load{width:100%;margin-top:5px}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo svg{width:42px;height:42px}.logo b{font-size:22px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:22px 0 8px}
+.pre{display:flex;gap:6px;margin-bottom:8px}.pre button{flex:1;padding:8px 4px;font-size:13px}
+label.b{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+label.b input{appearance:none;flex:none;width:40px!important;height:23px;margin:0;padding:0;border-radius:20px;background:#303450;border:0;position:relative;cursor:pointer;transition:.2s;order:2}
+label.b input::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+label.b input:checked{background:var(--grad)}label.b input:checked::after{left:20px}label.b input:disabled{opacity:.55}
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}header span{flex:1;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header button{padding:8px 13px}#menu,#close{display:none}
+#log{flex:1;overflow:auto;padding:18px 16px}
+.m{max-width:820px;margin:0 auto 14px;padding:13px 16px;border-radius:18px 18px 18px 5px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;animation:in .25s ease}
+.u{background:linear-gradient(135deg,#352a7a,#173f56);border-color:#4b43a0;border-radius:18px 18px 5px 18px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#hello{text-align:center;max-width:560px;margin:8vh auto}#hello svg{width:96px;height:96px;filter:drop-shadow(0 12px 32px #7c5cff77)}#hello h1{margin:14px 0 4px;font-size:30px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}#hello p{color:var(--mut)}#hello button{margin:4px;font-weight:500}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.f button{padding:8px 12px;font-size:14px}
+#st{padding:0 18px;color:var(--mut);min-height:22px;font-size:13px}
+#bar{display:flex;gap:9px;align-items:flex-end;padding:10px 14px 16px;max-width:852px;width:100%;margin:0 auto}#q{flex:1;min-width:0;resize:none;max-height:160px}
+@media(max-width:760px){aside{position:fixed;inset:0;width:auto;z-index:5;transform:translateX(-102%);transition:transform .25s}aside.open{transform:none}#menu,#close{display:block}#close{margin-left:auto}}
 </style></head><body>
-<aside><h2>AI-hub</h2>
+<aside><div class="logo"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><b>AI-hub</b><button id="close" class="ghost">✕</button></div><h3>Подключение</h3>
 <select id="prov"></select><input id="base" placeholder="Адрес API"><input id="key" type="password" placeholder="API ключ">
 <input id="model" list="models" placeholder="Модель"><datalist id="models"></datalist><button id="load">Загрузить модели</button>
-<h3>Блоки</h3><div id="blocks"></div></aside>
-<main><div id="log"></div><div id="st"></div><div id="bar"><textarea id="q" rows="2" placeholder="Напиши, что сделать…"></textarea><button id="go">Отправить</button></div></main>
+<h3 id="cnt">Блоки</h3><div class="pre"><button class="ghost" id="fast">⚡ Быстро</button><button class="ghost" id="std">⚖ Обычно</button><button class="ghost" id="max">💎 Максимум</button></div><div id="blocks"></div></aside>
+<main><header><button id="menu" class="ghost">☰</button><span id="who"></span><button id="new" class="ghost">＋ Новый чат</button></header><div id="log"><div id="hello"><svg viewBox="0 0 512 512"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g2)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><h1>Что создадим?</h1><p>Вставь API-ключ в настройках и опиши задачу</p><div id="ideas"></div></div></div><div id="st"></div><div id="bar"><textarea id="q" rows="2" placeholder="Напиши, что сделать…"></textarea><button id="go">Отправить</button></div></main>
 <script>
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -22,7 +42,17 @@ const BLOCKS=[["think","Обдумывание",1,"Перед ответом п�
 ["plan","План",1,"Для проектов сначала кратко дай план.","Не составляй план."],
 ["check","Самопроверка",1,"Перед выдачей проверь код на ошибки.","Не трать время на перепроверку."],
 ["explain","Объяснения",1,"Объясни, как запустить результат.","Не давай объяснений."],
-["comments","Комментарии в коде",0,"Комментируй код.","Не пиши комментарии в коде."]];
+["comments","Комментарии в коде",0,"Комментируй код.","Не пиши комментарии в коде."],
+["details","Подробные ответы",0,"Отвечай подробно.","Отвечай максимально коротко."],
+["ask","Уточняющие вопросы",0,"Если задача неясна, сначала задай уточняющие вопросы.","Не задавай уточняющих вопросов, сам выбирай разумный вариант."],
+["ideas","Идеи и советы",0,"В конце предложи идеи улучшения.","Не предлагай идеи и советы."],
+["design","Красивый дизайн",1,"Интерфейсы делай красивыми и современными.","Интерфейсы делай простыми, без украшений."],
+["errors","Обработка ошибок",1,"В коде обрабатывай ошибки.","Пиши минимальный код без лишней обработки ошибок."],
+["tests","Тесты",0,"Добавляй файлы с тестами.","Не пиши тесты."],
+["readme","README",0,"Добавляй в проект README.md.","Не создавай README."],
+["emoji","Эмодзи",0,"Используй эмодзи.","Не используй эмодзи."],
+["hello","Вступления и итоги",0,"Начинай с короткого вступления и заканчивай итогом.","Без вступлений, приветствий и итогов."],
+["memory","Память диалога",1,"Учитывай предыдущие сообщения.","Это отдельный запрос без истории."]];
 const SYS=`Ты работаешь в приложении AI-hub, которое умеет сохранять файлы. Чтобы выдать файл любого расширения, пиши строго так:
 <<<FILE путь/имя.расширение>>>
 содержимое
@@ -34,7 +64,7 @@ for(const p in PROV)$("prov").add(new Option(p));
 for(const [id,name,on] of [["text","Выдача текста",1],["file","Выдача файлов",1],...BLOCKS]){
  const locked=id=="text"||id=="file", l=document.createElement("label");l.className="b";
  l.innerHTML=`<input type="checkbox" id="b_${id}"> ${name}${locked?" 🔒":""}`;$("blocks").append(l);
- const c=l.firstChild;c.checked=locked||(store.get("b_"+id)??String(!!on))=="true";c.disabled=locked;c.onchange=()=>store.set("b_"+id,c.checked)}
+ const c=l.firstChild;c.checked=locked||(store.get("b_"+id)??String(!!on))=="true";c.disabled=locked;c.onchange=()=>{store.set("b_"+id,c.checked);ui()}}
 function setProv(){const p=$("prov").value;store.set("prov",p);$("base").value=store.get("base_"+p)??PROV[p][0];$("model").value=store.get("model_"+p)??PROV[p][1];$("key").value=store.get("key_"+p)??"";$("models").innerHTML=""}
 $("prov").value=store.get("prov")||"DeepSeek";setProv();$("prov").onchange=setProv;
 for(const f of ["base","model","key"])$(f).oninput=()=>store.set(f+"_"+$("prov").value,$(f).value);
@@ -58,21 +88,21 @@ function showFiles(el,files){if(!files.length)return;const box=document.createEl
  el.append(box)}
 function add(cls,t){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
 function estimate(q){const on=id=>$("b_"+id).checked;let n=/exe|apk|приложени|проект|игр|сайт|бот/i.test(q)?6000:/файл|код|скрипт/i.test(q)?2000:600;n+=q.length;
- n*=1+(on("think")?.8:0)+(on("plan")?.15:0)+(on("check")?.2:0)+(on("explain")?.15:0)+(on("comments")?.1:0);
+ n*=1+(on("think")?.8:0)+(on("plan")?.15:0)+(on("check")?.2:0)+(on("explain")?.15:0)+(on("comments")?.1:0)+(on("details")?.3:0)+(on("tests")?.3:0)+(on("readme")?.1:0)+(on("design")?.15:0);
  const speed=+store.get("speed_"+$("model").value)||40;return Math.max(5,Math.round(n/speed))}
 const fmt=s=>s<60?s+" с":Math.floor(s/60)+" мин "+s%60+" с";
 let history=[],ctl=null;
 $("go").onclick=async()=>{if(ctl)return ctl.abort();const q=$("q").value.trim();if(!q)return;
  if(!$("model").value||!$("base").value)return $("st").textContent="Укажи адрес API, ключ и модель";
- $("q").value="";add("u",q);const el=add("","…");ctl=new AbortController();$("go").textContent="Стоп";
- const sys=SYS+"\n"+BLOCKS.map(b=>$("b_"+b[0]).checked?b[3]:b[4]).join("\n"), msgs=[...history,{role:"user",content:q}], think=$("b_think").checked;
+ $("q").value="";$("hello")?.remove();add("u",q);const el=add("","…");ctl=new AbortController();$("go").textContent="Стоп";
+ const sys=SYS+"\n"+BLOCKS.map(b=>$("b_"+b[0]).checked?b[3]:b[4]).join("\n"), msgs=[...($("b_memory").checked?history:[]),{role:"user",content:q}], think=$("b_think").checked;
  const body={model:$("model").value,stream:true,messages:isAnt()?msgs:[{role:"system",content:sys},...msgs]};
  if(isAnt()){body.system=sys;body.max_tokens=16000}
  if($("prov").value=="DeepSeek")body.thinking={type:think?"enabled":"disabled"};
  const est=estimate(q),t0=Date.now();let out="",thought=0,err="";
  const tick=()=>{const s=Math.round((Date.now()-t0)/1000);$("st").textContent=`Прошло ${fmt(s)} · примерно всего ${fmt(est)}${s>est?" (дольше оценки)":""}${thought&&!out?" · думает…":""}`};tick();const timer=setInterval(tick,1000);
  try{const r=await api("/api/proxy",{url:url(isAnt()?"/messages":"/chat/completions"),headers:headers(),body},ctl.signal);
-  if(!r.ok)throw Error(r.status+" "+await r.text());
+  if(!r.ok){const why={401:"Неверный API-ключ.",402:"На счёте API-ключа нет денег. Пополни баланс или выбери другой сервис.",404:"Модель или адрес не найдены.",429:"Слишком много запросов или закончился лимит."}[r.status];throw Error((why?why+"\n\n":"")+r.status+" "+await r.text())}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
    for(const l of lines){if(!l.startsWith("data:"))continue;const s=l.slice(5).trim();if(!s||s=="[DONE]")continue;const j=JSON.parse(s);
@@ -83,7 +113,16 @@ $("go").onclick=async()=>{if(ctl)return ctl.abort();const q=$("q").value.trim();
  }catch(e){err=e.name=="AbortError"?"Остановлено":"Ошибка: "+e.message}
  clearInterval(timer);ctl=null;$("go").textContent="Отправить";
  const sec=(Date.now()-t0)/1000;if(out&&!err&&sec>2)store.set("speed_"+body.model,Math.round((out.length+thought)/3/sec)||40);
- if(out)history=[...msgs,{role:"assistant",content:out}];
+ if(out)history=[...history,{role:"user",content:q},{role:"assistant",content:out}];
  const p=parseFiles(out);el.textContent=[p.text,err].filter(Boolean).join("\n\n")||"Пустой ответ";showFiles(el,p.files);$("st").textContent="Заняло "+fmt(Math.round(sec))};
 $("q").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!ctl)$("go").click()}};
+const hello=$("hello").outerHTML;
+function ui(){const all=[...document.querySelectorAll("#blocks input")];$("cnt").textContent=`Блоки · ${all.filter(c=>c.checked).length} из ${all.length}`;$("who").textContent=$("prov").value+" · "+($("model").value||"модель не выбрана")}
+function preset(f){for(const b of BLOCKS){const c=$("b_"+b[0]);c.checked=f(b);store.set("b_"+b[0],c.checked)}ui()}
+$("fast").onclick=()=>preset(b=>b[0]=="memory");$("std").onclick=()=>preset(b=>!!b[2]);$("max").onclick=()=>preset(b=>!["ask","emoji"].includes(b[0]));
+document.querySelector("aside").addEventListener("input",ui);$("prov").addEventListener("change",ui);
+$("menu").onclick=()=>document.querySelector("aside").classList.add("open");$("close").onclick=()=>document.querySelector("aside").classList.remove("open");
+function ideas(){for(const t of ["Сделай игру змейка в .exe","Сделай приложение-калькулятор в .apk","Сделай красивый сайт-визитку"]){const b=document.createElement("button");b.className="ghost";b.textContent=t;b.onclick=()=>{$("q").value=t;$("q").focus()};$("ideas").append(b)}}
+$("new").onclick=()=>{if(ctl)return;history=[];$("log").innerHTML=hello;$("ideas").innerHTML="";ideas();$("st").textContent=""};
+ideas();ui();
 </script></body></html>
