@@ -143,6 +143,16 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 pass
 
+def start_background():
+    """Для Android: запускает сервер в фоне и возвращает адрес."""
+    global SERVER
+    if SERVER is None:
+        SERVER = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=SERVER.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{SERVER.server_port}/"
+
+SERVER = None
+
 def main():
     port = int(os.environ.get("PORT", 0))
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)

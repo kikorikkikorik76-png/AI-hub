@@ -45,7 +45,7 @@ const url=p=>$("base").value.replace(/\/+$/,"")+p;
 $("load").onclick=async()=>{try{const r=await api("/api/proxy",{url:url("/models"),headers:headers()});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));
  $("models").innerHTML="";for(const m of j.data)$("models").append(new Option(m.id));$("st").textContent="Моделей: "+j.data.length+" (выбери в поле «Модель»)"}catch(e){$("st").textContent="Ошибка: "+e.message}};
 function parseFiles(t){const files=[];const text=t.replace(/<<<FILE (.+?)( base64)?>>>\r?\n([\s\S]*?)\r?\n?<<<END>>>/g,(_,n,b,c)=>{files.push({name:n.trim(),content:c,base64:!!b});return"📄 "+n.trim()});return{text,files}}
-function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function save(blob,name){if(window.AndroidSaver){const r=new FileReader();r.onload=()=>AndroidSaver.save(name,r.result.split(",")[1]||"");return r.readAsDataURL(blob)}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function fetchSave(path,body,name){$("st").textContent="Готовлю "+name+"…";try{const r=await api(path,body);if(!r.ok)throw Error((await r.json()).error);
  save(await r.blob(),decodeURIComponent(r.headers.get("X-Name")||name));$("st").textContent="Готово"}catch(e){$("st").textContent="Ошибка: "+e.message}}
 function button(box,label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=fn;box.append(b)}
@@ -53,7 +53,7 @@ function showFiles(el,files){if(!files.length)return;const box=document.createEl
  for(const f of files)button(box,"⬇ "+f.name,()=>{try{const d=f.base64?Uint8Array.from(atob(f.content.replace(/\s/g,"")),c=>c.charCodeAt(0)):f.content;save(new Blob([d]),f.name.split("/").pop())}catch{$("st").textContent="Модель выдала битый base64"}});
  button(box,"📦 Всё в ZIP",()=>fetchSave("/api/zip",{files},"project.zip"));
  const py=files.find(f=>/(^|\/)main\.py$/.test(f.name))||files.find(f=>f.name.endsWith(".py"));
- if(py)button(box,"🛠 Собрать .exe",()=>{if(confirm("Собрать программу из кода, написанного ИИ? Сначала просмотри файлы."))fetchSave("/api/exe",{files,entry:py.name},"app.exe")});
+ if(py&&!window.AndroidSaver)button(box,"🛠 Собрать .exe",()=>{if(confirm("Собрать программу из кода, написанного ИИ? Сначала просмотри файлы."))fetchSave("/api/exe",{files,entry:py.name},"app.exe")});
  if(files.some(f=>f.name=="index.html"))button(box,"📱 Android-проект (APK)",()=>fetchSave("/api/zip",{files,android:true},"android.zip"));
  el.append(box)}
 function add(cls,t){const d=document.createElement("div");d.className="m "+cls;d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
