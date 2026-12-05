@@ -37,7 +37,7 @@ header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const PROV={DeepSeek:["https://api.deepseek.com/v1","deepseek-chat"],OpenAI:["https://api.openai.com/v1",""],OpenRouter:["https://openrouter.ai/api/v1",""],
-Groq:["https://api.groq.com/openai/v1",""],Gemini:["https://generativelanguage.googleapis.com/v1beta/openai",""],Anthropic:["https://api.anthropic.com/v1",""],"Свой (OpenAI-совместимый)":["",""]};
+Groq:["https://api.groq.com/openai/v1",""],Gemini:["https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.5-flash"],Anthropic:["https://api.anthropic.com/v1",""],"Свой (OpenAI-совместимый)":["",""]};
 const BLOCKS=[["think","Обдумывание",1,"Перед ответом подробно обдумай задачу.","Не рассуждай, отвечай сразу."],
 ["plan","План",1,"Для проектов сначала кратко дай план.","Не составляй план."],
 ["check","Самопроверка",1,"Перед выдачей проверь код на ошибки.","Не трать время на перепроверку."],
@@ -65,7 +65,7 @@ for(const [id,name,on] of [["text","Выдача текста",1],["file","Вы�
  const locked=id=="text"||id=="file", l=document.createElement("label");l.className="b";
  l.innerHTML=`<input type="checkbox" id="b_${id}"> ${name}${locked?" 🔒":""}`;$("blocks").append(l);
  const c=l.firstChild;c.checked=locked||(store.get("b_"+id)??String(!!on))=="true";c.disabled=locked;c.onchange=()=>{store.set("b_"+id,c.checked);ui()}}
-function setProv(){const p=$("prov").value;store.set("prov",p);$("base").value=store.get("base_"+p)??PROV[p][0];$("model").value=store.get("model_"+p)??PROV[p][1];$("key").value=store.get("key_"+p)??"";$("models").innerHTML=""}
+function setProv(){const p=$("prov").value;store.set("prov",p);$("base").value=store.get("base_"+p)??PROV[p][0];$("model").value=store.get("model_"+p)||PROV[p][1];$("key").value=store.get("key_"+p)??"";$("models").innerHTML=""}
 $("prov").value=store.get("prov")||"DeepSeek";setProv();$("prov").onchange=setProv;
 for(const f of ["base","model","key"])$(f).oninput=()=>store.set(f+"_"+$("prov").value,$(f).value);
 const api=(path,body,signal)=>fetch(path,{method:"POST",headers:{"X-Token":TOKEN},body:JSON.stringify(body),signal});
@@ -73,7 +73,7 @@ const isAnt=()=>$("prov").value=="Anthropic";
 const headers=()=>{const k=$("key").value.trim();return{"Content-Type":"application/json",...(isAnt()?{"x-api-key":k,"anthropic-version":"2023-06-01"}:{Authorization:"Bearer "+k})}};
 const url=p=>$("base").value.replace(/\/+$/,"")+p;
 $("load").onclick=async()=>{try{const r=await api("/api/proxy",{url:url("/models"),headers:headers()});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));
- $("models").innerHTML="";for(const m of j.data)$("models").append(new Option(m.id));$("st").textContent="Моделей: "+j.data.length+" (выбери в поле «Модель»)"}catch(e){$("st").textContent="Ошибка: "+e.message}};
+ $("models").innerHTML="";const ids=j.data.map(m=>m.id.replace(/^models\//,"")).filter(i=>!/tts|audio|image|embed|whisper|moderation|realtime|transcri|dall-e|sora|veo|imagen|lyria|robotics|live|aqa/i.test(i));for(const i of ids)$("models").append(new Option(i));$("st").textContent="Моделей для чата: "+ids.length+" (выбери в поле «Модель»)"}catch(e){$("st").textContent="Ошибка: "+e.message}};
 function parseFiles(t){const files=[];const text=t.replace(/<<<FILE (.+?)( base64)?>>>\r?\n([\s\S]*?)\r?\n?<<<END>>>/g,(_,n,b,c)=>{files.push({name:n.trim(),content:c,base64:!!b});return"📄 "+n.trim()});return{text,files}}
 function save(blob,name){if(window.AndroidSaver){const r=new FileReader();r.onload=()=>AndroidSaver.save(name,r.result.split(",")[1]||"");return r.readAsDataURL(blob)}const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function fetchSave(path,body,name){$("st").textContent="Готовлю "+name+"…";try{const r=await api(path,body);if(!r.ok)throw Error((await r.json()).error);
