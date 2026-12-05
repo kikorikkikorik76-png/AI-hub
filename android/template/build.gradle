@@ -1,0 +1,12 @@
+plugins { id "com.android.application" }
+android {
+    namespace "com.aihub.tpl"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.aihub.gen.x0000000000"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+}

@@ -51,7 +51,8 @@ public class MainActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
-                    v.put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream");
+                    v.put(MediaStore.Downloads.MIME_TYPE, safe.endsWith(".apk")
+                            ? "application/vnd.android.package-archive" : "application/octet-stream");
                     Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     out = getContentResolver().openOutputStream(uri);
                 } else {

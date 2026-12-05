@@ -7,11 +7,15 @@ class T(unittest.TestCase):
         self.assertEqual(app.safe_path("../../a/b.txt"), "a/b.txt")
         self.assertEqual(app.safe_path("C:\\x.exe"), "C_/x.exe")
 
-    def test_zip(self):
-        files = app.android_project([{"name": "index.html", "content": "hi"}])
-        names = zipfile.ZipFile(io.BytesIO(app.make_zip(files))).namelist()
-        self.assertIn("app/src/main/assets/index.html", names)
-        self.assertIn(".github/workflows/apk.yml", names)
+    def test_zip_and_assets(self):
+        files = [{"name": "web/index.html", "content": "hi"}]
+        self.assertEqual(list(app.web_assets(files)), ["index.html"])
+        self.assertEqual(zipfile.ZipFile(io.BytesIO(app.make_zip(files))).namelist(), ["web/index.html"])
+
+    def test_exe_payload(self):
+        out = app.builder.make_exe({"index.html": b"hi"}, b"MZ")
+        data = out.split(app.builder.MARK)[1]
+        self.assertEqual(zipfile.ZipFile(io.BytesIO(data)).read("index.html"), b"hi")
 
 if __name__ == "__main__":
     unittest.main()

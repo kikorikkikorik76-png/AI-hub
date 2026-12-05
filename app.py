@@ -1,6 +1,7 @@
 """AI-hub: локальное приложение-чат с любой ИИ по API-ключу. Только стандартная библиотека."""
 import base64, io, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, webbrowser, zipfile
 import urllib.error, urllib.request
+import builder
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -16,52 +17,21 @@ def file_bytes(f):
         return base64.b64decode("".join(f["content"].split()))
     return f["content"].encode("utf-8")
 
-APK_WORKFLOW = """name: apk
-on: [push, workflow_dispatch]
-jobs:
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 17}
-      - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: "8.9"}
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: {name: apk, path: app/build/outputs/apk/debug/*.apk}
-"""
-
-def android_project(files):
-    """Заворачивает HTML-приложение в Android-проект (WebView); APK соберёт GitHub Actions."""
-    out = {
-        ".github/workflows/apk.yml": APK_WORKFLOW,
-        "settings.gradle": 'pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\n'
-                           'dependencyResolutionManagement{repositories{google();mavenCentral()}}\ninclude ":app"\n',
-        "build.gradle": 'plugins{id "com.android.application" version "8.5.2" apply false}\n',
-        "app/build.gradle": 'plugins{id "com.android.application"}\nandroid{namespace "com.aihub.app"\ncompileSdk 34\n'
-                            'defaultConfig{applicationId "com.aihub.app"\nminSdk 24\ntargetSdk 34\nversionCode 1\nversionName "1.0"}}\n',
-        "app/src/main/AndroidManifest.xml": '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
-            '<uses-permission android:name="android.permission.INTERNET"/>\n<application android:label="AI-hub App">\n'
-            '<activity android:name=".MainActivity" android:exported="true"><intent-filter>\n'
-            '<action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/>\n'
-            '</intent-filter></activity></application></manifest>\n',
-        "app/src/main/java/com/aihub/app/MainActivity.java":
-            'package com.aihub.app;\nimport android.app.Activity;\nimport android.os.Bundle;\nimport android.webkit.WebView;\n'
-            'public class MainActivity extends Activity {\n protected void onCreate(Bundle b){super.onCreate(b);\n'
-            '  WebView w=new WebView(this);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);\n'
-            '  w.loadUrl("file:///android_asset/index.html");setContentView(w);}\n}\n',
-    }
-    result = [{"name": k, "content": v} for k, v in out.items()]
-    result += [dict(f, name="app/src/main/assets/" + safe_path(f["name"])) for f in files]
-    return result
-
 def make_zip(files):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.writestr(safe_path(f["name"]), file_bytes(f))
     return buf.getvalue()
+
+def web_assets(files):
+    """Файлы веб-приложения относительно папки, где лежит index.html."""
+    named = {safe_path(f["name"]): file_bytes(f) for f in files}
+    index = min((n for n in named if n.split("/")[-1] == "index.html"), key=len, default=None)
+    if index is None:
+        raise ValueError("Для приложения нужен файл index.html")
+    root = index[:-len("index.html")]
+    return {n[len(root):]: d for n, d in named.items() if n.startswith(root)}
 
 def build_exe(files, entry):
     py = shutil.which("python") or shutil.which("python3") if getattr(sys, "frozen", False) else sys.executable
@@ -113,8 +83,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/proxy":
                 return self.proxy(data)
             if self.path == "/api/zip":
-                files = android_project(data["files"]) if data.get("android") else data["files"]
-                return self.send(200, make_zip(files), "application/zip")
+                return self.send(200, make_zip(data["files"]), "application/zip")
+            if self.path == "/api/apk":
+                blob = builder.make_apk(web_assets(data["files"]), data.get("title", ""),
+                                        builder.load(ROOT, "template.apk"), json.loads(builder.load(ROOT, "key.json")))
+                return self.send(200, blob, "application/octet-stream")
+            if self.path == "/api/winapp":
+                blob = builder.make_exe(web_assets(data["files"]), builder.load(ROOT, "stub.exe"))
+                return self.send(200, blob, "application/octet-stream")
             if self.path == "/api/exe":
                 name, blob = build_exe(data["files"], data["entry"])
                 return self.send(200, blob, "application/octet-stream", {"X-Name": urllib.request.quote(name)})

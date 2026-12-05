@@ -2,3 +2,7 @@ __pycache__/
 build/
 dist/
 *.spec
+key.json
+template.apk
+stub.exe
+android/app/src/main/python/
