@@ -37,12 +37,15 @@ body{background:var(--bg);isolation:isolate}aside{background:#10121ef7}header{ba
 #ideas{display:grid;gap:10px;margin-top:20px}#ideas button{text-align:left;padding:14px 16px;border-radius:16px;margin:0}
 .f{flex-direction:column;white-space:normal}.apps{display:flex;gap:8px;flex-wrap:wrap}.apps button{flex:1;min-width:140px;padding:14px;font-size:15px;box-shadow:0 6px 22px #7c5cff55}
 .f .card{display:flex;align-items:center;gap:12px;text-align:left;background:#0f1120;border:1px solid var(--line);padding:11px 13px}.card i{font-style:normal;font-size:24px}.card div{flex:1;min-width:0}.card b{display:block;overflow:hidden;text-overflow:ellipsis}.card small{color:var(--mut)}.card u{text-decoration:none;font-size:18px}
+#new2{width:100%}#projects{max-height:230px;overflow:auto;margin-top:6px}.p{display:flex;gap:4px;margin:5px 0}.p button{background:var(--card);border:1px solid var(--line);padding:8px 10px;font-weight:500}.p button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.p.on button:first-child{border-color:#7c5cff;background:#262150}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tools button{background:#1d2034;border:1px solid var(--line);font-size:13px;font-weight:500;padding:6px 10px}
+.bad{border-color:#a8465a;background:#2a1520e6}details{margin-top:8px;color:var(--mut);font-size:12px}
 </style></head><body>
-<aside><div class="logo"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><b>AI-hub</b><button id="close" class="ghost">✕</button></div><h3>Подключение</h3>
+<aside><div class="logo"><svg viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><b>AI-hub</b><button id="close" class="ghost">✕</button></div><h3>Проекты</h3><button id="new2">＋ Новый проект</button><div id="projects"></div><h3>Подключение</h3>
 <select id="prov"></select><input id="base" placeholder="Адрес API"><input id="key" type="password" placeholder="API ключ">
 <input id="model" list="models" placeholder="Модель"><datalist id="models"></datalist><button id="load">Загрузить модели</button>
 <h3 id="cnt">Блоки</h3><div class="pre"><button class="ghost" id="fast">⚡ Быстро</button><button class="ghost" id="std">⚖ Обычно</button><button class="ghost" id="max">💎 Максимум</button></div><div id="blocks"></div></aside>
-<main><header><button id="menu" class="ghost">☰</button><span id="who"></span><button id="new" class="ghost">＋ Новый чат</button></header><div id="log"><div id="hello"><svg viewBox="0 0 512 512"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g2)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><h1>Что создадим?</h1><p>Вставь API-ключ в настройках и опиши задачу</p><div id="ideas"></div></div></div><div id="st"></div><div id="bar"><textarea id="q" rows="2" placeholder="Напиши, что сделать…"></textarea><button id="go" aria-label="Отправить">➤</button></div></main>
+<main><header><button id="menu" class="ghost">☰</button><span id="who"></span><button id="new" class="ghost">＋ Проект</button></header><div id="log"><div id="hello"><svg viewBox="0 0 512 512"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3da"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g2)"/><g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".85"><path d="M256 256V104M256 256l132 76M256 256l-132 76"/></g><g fill="#fff"><circle cx="256" cy="104" r="40"/><circle cx="388" cy="332" r="40"/><circle cx="124" cy="332" r="40"/><circle cx="256" cy="256" r="82"/></g><path fill="#5b4be0" d="M256 200q10 46 56 56-46 10-56 56-10-46-56-56 46-10 56-56z"/></svg><h1>Что создадим?</h1><p>Вставь API-ключ в настройках и опиши задачу</p><div id="ideas"></div></div></div><div id="st"></div><div id="bar"><textarea id="q" rows="2" placeholder="Напиши, что сделать…"></textarea><button id="go" aria-label="Отправить">➤</button></div></main>
 <script>
 const $=id=>document.getElementById(id), TOKEN="__TOKEN__";
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -78,6 +81,9 @@ const SYS=`# Где ты находишься
 Если просят приложение, игру, .apk или .exe, по умолчанию сделай веб-приложение: файл index.html (лучше всё в одном: HTML, CSS, JS), без сборщиков и серверов, с управлением и мышью, и пальцем, под экран телефона. Приложение само соберёт из него настоящий .apk или .exe по кнопке. Не создавай файлы с расширением .apk или .exe, не пиши Gradle-проекты и не предлагай ZIP вместо приложения.
 Только если нужна именно программа для Windows на Python, сделай main.py: .exe из него собирается на компьютере.
 Укажи название приложения в теге <title> (до 26 символов).
+# Невозможные задачи
+Прежде чем делать, проверь, выполнима ли задача в этих условиях. Приложения из AI-hub: это веб-страница внутри .apk или .exe. У них нет своего сервера, они не могут принимать подключения, менять сетевые настройки системы, работать как VPN или прокси, получать root, лезть в другие приложения. Мультиплеер между устройствами без отдельного внешнего сервера невозможен (игра вдвоём на одном экране возможна).
+Если задача невыполнима, не пиши ни кода, ни заглушек, ни имитаций. Сразу начни ответ со строки "⛔ Это сделать нельзя", дальше простыми словами: что именно нельзя, почему, и что можно сделать вместо этого.
 # Общение
 Отвечай на языке пользователя. Если что-то сделать не можешь, скажи прямо.`;
 for(const p in PROV)$("prov").add(new Option(p));
@@ -133,10 +139,48 @@ function estimate(q){const on=id=>$("b_"+id).checked;let n=/exe|apk|прилож
  n*=1+(on("think")?.8:0)+(on("plan")?.15:0)+(on("check")?.2:0)+(on("explain")?.15:0)+(on("comments")?.1:0)+(on("details")?.3:0)+(on("tests")?.3:0)+(on("readme")?.1:0)+(on("design")?.15:0);
  const speed=Math.min(300,Math.max(20,+store.get("tps_"+$("model").value)||60));return Math.min(600,Math.max(5,Math.round(n/speed)))}
 const fmt=s=>s<60?s+" с":Math.floor(s/60)+" мин "+s%60+" с";
-let history=[],ctl=null;
-$("go").onclick=async()=>{if(ctl)return ctl.abort();const q=$("q").value.trim();if(!q)return;
- if(!$("model").value||!$("base").value)return $("st").textContent="Укажи адрес API, ключ и модель";
- $("q").value="";$("hello")?.remove();add("u",q);const el=add("","…");ctl=new AbortController();$("go").textContent="■";
+let ctl=null,projects=[],cur=null;
+try{projects=JSON.parse(store.get("projects"))||[]}catch{}
+function persist(){try{localStorage.setItem("projects",JSON.stringify(projects))}catch{$("st").textContent="Память заполнена: удали старые проекты"}}
+function copy(text,btn){const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch{}t.remove();
+ if(!ok)navigator.clipboard?.writeText(text);const old=btn.textContent;btn.textContent="✅ Скопировано";setTimeout(()=>btn.textContent=old,1500)}
+const ERRORS=[[/insufficient.?(balance|quota)|no credits|credit_balance|^402/i,"На счёте этого API-ключа нет денег.","Пополни баланс на сайте сервиса или выбери другой сервис с бесплатным лимитом (Gemini, Groq)."],
+[/model_not_found|does not exist|^404/i,"Такой модели нет или у твоего ключа нет к ней доступа.","Открой ☰, нажми «Загрузить модели» и выбери другую."],
+[/modalit/i,"Эта модель не умеет отвечать текстом (например, она только для озвучки).","Выбери обычную модель для чата."],
+[/location is not supported|unsupported_country|region/i,"Сервис не работает в твоём регионе.","Выбери другой сервис."],
+[/^401|api.?key.*(invalid|not valid)|invalid.*api.?key|incorrect api key/i,"API-ключ неверный.","Скопируй ключ заново, без пробелов, и проверь, что выбран тот же сервис, где ты его брал."],
+[/^403|permission/i,"Доступ запрещён.","Проверь права ключа или создай новый."],
+[/context.?length|too long|maximum context|^413/i,"Слишком длинный разговор для этой модели.","Создай новый проект или выключи блок «Память диалога»."],
+[/^429|rate.?limit|exhausted/i,"Слишком много запросов или кончился бесплатный лимит.","Подожди минуту и повтори. Если не поможет, смени модель."],
+[/^5\d\d|overloaded|unavailable/i,"Сервер нейросети сейчас перегружен или сломан.","Подожди пару минут и повтори, или смени модель."],
+[/failed to fetch|network|urlopen|timed out|getaddrinfo|ssl/i,"Нет связи с сервером.","Проверь интернет, VPN и адрес API."],
+[/^400/,"Сервис не понял запрос.","Попробуй другую модель."]];
+function explain(raw){const e=ERRORS.find(x=>x[0].test(raw));return e?`❌ ${e[1]}\n👉 Что делать: ${e[2]}`:"❌ Неизвестная ошибка.\n👉 Нажми «Повторить». Если не поможет, скопируй ошибку и покажи тому, кто разбирается."}
+function impossible(q){if(/vpn|впн/i.test(q)&&/сдела|созда|напиши|локал|сервер/i.test(q))return"⛔ VPN сделать нельзя.\n\nПриложения из AI-hub это веб-страницы. Они не могут перехватывать и перенаправлять интернет-трафик устройства. Настоящему VPN нужны системные разрешения и отдельный сервер в интернете, а локальный сервер на твоём же устройстве ничего не скроет и не обойдёт.\n\nМожно вместо этого: сайт или приложение с объяснением, как работает VPN.";
+ if(/мультиплеер|по сети|онлайн.?игр/i.test(q)&&/локал|localhost|без сервера/i.test(q))return"⛔ Мультиплеер на локальном сервере сделать нельзя.\n\nПриложение из AI-hub не может запустить сервер и принимать подключения от других устройств, а localhost виден только самому устройству.\n\nМожно вместо этого: игру вдвоём на одном экране или против бота. Для игры по сети нужен отдельный сервер в интернете.";return null}
+function bubble(m,i){add("u",m.q);const el=add("","");render(el,m,i)}
+function render(el,m,i){const p=parseFiles(m.a||"");el.textContent="";el.classList.toggle("bad",!!m.err||!!m.no||p.text.startsWith("⛔"));
+ const body=document.createElement("div");body.textContent=[p.text,m.no,m.err&&(m.err=="stop"?"⏹ Остановлено":m.err=="cut"?"✂️ Ответ обрезан по длине. Нажми «Продолжить».":explain(m.err))].filter(Boolean).join("\n\n")||"Пустой ответ";el.append(body);
+ if(m.err&&m.err!="stop"&&m.err!="cut"){const d=document.createElement("details"),t=document.createElement("summary");t.textContent="Техническая ошибка (на английском)";d.append(t,m.err);el.append(d)}
+ showFiles(el,p.files);const bar=document.createElement("div");bar.className="tools";const tool=(n,fn)=>{const x=document.createElement("button");x.textContent=n;x.onclick=()=>fn(x);bar.append(x)};
+ if(m.a){tool("📋 Копировать ответ",x=>copy(m.a,x));if(p.files.length){tool("📋 Копировать код",x=>copy(p.files.map(f=>(p.files.length>1?"--- "+f.name+" ---\n":"")+f.content).join("\n\n"),x));
+   tool("🐞 В нём ошибка",()=>{$("q").value="В том, что ты сделал, ошибка. Вот что происходит: ";$("q").focus()})}}
+ if(m.err){tool("📋 Копировать ошибку",x=>copy(m.err,x))}
+ if(m.err=="cut")tool("▶️ Продолжить",()=>send("Продолжи. Если файл был оборван, выдай его заново целиком."));
+ if(m.no)tool("Всё равно отправить",()=>send(m.q,true));else tool("🔁 Повторить",()=>send(m.q,true));
+ el.append(bar)}
+function openProject(p){if(ctl)return;cur=p;store.set("cur",p?p.id:"");$("log").innerHTML=p&&p.msgs.length?"":hello;$("st").textContent="";if(p&&p.msgs.length)p.msgs.forEach(bubble);else ideas();list();$("log").scrollTop=1e9;document.querySelector("aside").classList.remove("open")}
+function list(){$("projects").innerHTML="";for(const p of projects){const row=document.createElement("div");row.className="p"+(p===cur?" on":"");
+ button(row,p.title,()=>openProject(p));button(row,"✏️",()=>{const t=prompt("Название проекта",p.title);if(t?.trim()){p.title=t.trim().slice(0,60);persist();list()}});
+ button(row,"🗑",()=>{if(ctl||!confirm("Удалить проект «"+p.title+"»?"))return;projects=projects.filter(x=>x!==p);persist();if(cur===p)openProject(null);else list()});$("projects").append(row)}}
+async function send(q,force){if(ctl||!q)return;
+ const no=!force&&impossible(q);
+ if(!no&&(!$("model").value||!$("base").value))return $("st").textContent="Укажи адрес API, ключ и модель";
+ if(!cur){cur={id:Date.now(),title:q.slice(0,40),msgs:[]};projects.unshift(cur);store.set("cur",cur.id)}
+ const history=cur.msgs.filter(m=>m.a).flatMap(m=>[{role:"user",content:m.q},{role:"assistant",content:m.a}]);
+ $("hello")?.remove();
+ if(no){const m={q,no};cur.msgs.push(m);bubble(m);persist();list();$("st").textContent="";$("log").scrollTop=1e9;return}
+ add("u",q);const el=add("","…");ctl=new AbortController();$("go").textContent="■";
  const sys=SYS+"\n"+BLOCKS.map(b=>$("b_"+b[0]).checked?b[3]:b[4]).join("\n"), msgs=[...($("b_memory").checked?history:[]),{role:"user",content:q}], think=$("b_think").checked;
  const body={model:$("model").value.replace(/^models\//,""),stream:true,messages:isAnt()?msgs:[{role:"system",content:sys},...msgs]};
  if(isAnt()){body.system=sys;body.max_tokens=16000}
@@ -144,19 +188,19 @@ $("go").onclick=async()=>{if(ctl)return ctl.abort();const q=$("q").value.trim();
  const est=estimate(q),t0=Date.now();let out="",thought=0,err="";
  const tick=()=>{const s=Math.round((Date.now()-t0)/1000);$("st").textContent=`Прошло ${fmt(s)} · примерно всего ${fmt(est)}${s>est?" (дольше оценки)":""}${thought&&!out?" · думает…":""}`};tick();const timer=setInterval(tick,1000);
  try{const r=await api("/api/proxy",{url:url(isAnt()?"/messages":"/chat/completions"),headers:headers(),body},ctl.signal);
-  if(!r.ok){const why={401:"Неверный API-ключ.",402:"На счёте API-ключа нет денег. Пополни баланс или выбери другой сервис.",404:"Модель или адрес не найдены.",429:"Слишком много запросов или закончился лимит."}[r.status];throw Error((why?why+"\n\n":"")+r.status+" "+await r.text())}
+  if(!r.ok)throw Error(r.status+" "+await r.text());
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
    for(const l of lines){if(!l.startsWith("data:"))continue;const s=l.slice(5).trim();if(!s||s=="[DONE]")continue;const j=JSON.parse(s);
     if(j.error)throw Error(j.error.message);const d=j.choices?.[0]?.delta;
     out+=d?.content||j.delta?.text||"";thought+=(d?.reasoning_content||"").length;
-    if(j.choices?.[0]?.finish_reason=="length"||j.delta?.stop_reason=="max_tokens")err="Ответ обрезан по лимиту длины — напиши «продолжи»."}
+    if(j.choices?.[0]?.finish_reason=="length"||j.delta?.stop_reason=="max_tokens")err="cut"}
    const L=$("log"),down=L.scrollHeight-L.scrollTop-L.clientHeight<80;el.textContent=parseFiles(out,true).text||"…";if(down)L.scrollTop=1e9}
- }catch(e){err=e.name=="AbortError"?"Остановлено":"Ошибка: "+e.message}
+ }catch(e){err=e.name=="AbortError"?"stop":e.message||String(e)}
  clearInterval(timer);ctl=null;$("go").textContent="➤";
  const sec=(Date.now()-t0)/1000;if(!err&&sec>3&&out.length>1500)store.set("tps_"+body.model,Math.round((out.length+thought)/3/sec));
- if(out)history=[...history,{role:"user",content:q},{role:"assistant",content:out}];
- const p=parseFiles(out);el.textContent=[p.text,err].filter(Boolean).join("\n\n")||"Пустой ответ";showFiles(el,p.files);$("st").textContent="Заняло "+fmt(Math.round(sec))};
+ const m={q,a:out,err};cur.msgs.push(m);persist();list();render(el,m);$("st").textContent="Заняло "+fmt(Math.round(sec))}
+$("go").onclick=()=>{if(ctl)return ctl.abort();const q=$("q").value.trim();if(!q)return;if(impossible(q)||($("model").value&&$("base").value)){$("q").value="";send(q)}else $("st").textContent="Укажи адрес API, ключ и модель"};
 $("q").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();if(!ctl)$("go").click()}};
 const hello=$("hello").outerHTML;
 function ui(){const all=[...document.querySelectorAll("#blocks input")];$("cnt").textContent=`Блоки · ${all.filter(c=>c.checked).length} из ${all.length}`;$("who").textContent=$("prov").value+" · "+($("model").value||"модель не выбрана")}
@@ -165,6 +209,6 @@ $("fast").onclick=()=>preset(b=>b[0]=="memory");$("std").onclick=()=>preset(b=>!
 document.querySelector("aside").addEventListener("input",ui);$("prov").addEventListener("change",ui);
 $("menu").onclick=()=>document.querySelector("aside").classList.add("open");$("close").onclick=()=>document.querySelector("aside").classList.remove("open");
 function ideas(){for(const t of ["🐍 Сделай игру змейка в .apk","🧮 Сделай калькулятор в .exe","🌐 Сделай красивый сайт-визитку"]){const b=document.createElement("button");b.className="ghost";b.textContent=t;b.onclick=()=>{$("q").value=t;$("q").focus()};$("ideas").append(b)}}
-$("new").onclick=()=>{if(ctl)return;history=[];$("log").innerHTML=hello;$("ideas").innerHTML="";ideas();$("st").textContent=""};
-ideas();ui();
+$("new").onclick=$("new2").onclick=()=>openProject(null);
+ui();openProject(projects.find(p=>p.id==store.get("cur"))||null);
 </script></body></html>

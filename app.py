@@ -119,19 +119,31 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 pass
 
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
+
+def make_server():
+    """Постоянный порт нужен, чтобы ключи и проекты не терялись после перезапуска."""
+    wanted = os.environ.get("PORT")
+    for port in ([int(wanted)] if wanted else [48765, 48766, 48767, 0]):
+        try:
+            return Server(("127.0.0.1", port), Handler)
+        except OSError:
+            if port == 0 or wanted:
+                raise
+
 def start_background():
     """Для Android: запускает сервер в фоне и возвращает адрес."""
     global SERVER
     if SERVER is None:
-        SERVER = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        SERVER = make_server()
         threading.Thread(target=SERVER.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{SERVER.server_port}/"
 
 SERVER = None
 
 def main():
-    port = int(os.environ.get("PORT", 0))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = make_server()
     url = f"http://127.0.0.1:{server.server_port}/"
     print("AI-hub запущен:", url, "\nЗакрой это окно, чтобы выйти.", flush=True)
     if not os.environ.get("NO_BROWSER"):
